@@ -91,7 +91,7 @@ def main():
     parser.add_argument('--refresh', action='store_true')
     args = parser.parse_args()
     if args.refresh:
-        shutil.copy2(ROOT.parents[1] / 'results/gate_ablation.json', ROOT / 'data/gate_ablation.json')
+        shutil.copy2(ROOT.parents[1] / 'hw1/HW1_Release/results/gate_ablation.json', ROOT / 'data/gate_ablation.json')
     build()
 
 

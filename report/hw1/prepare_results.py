@@ -37,7 +37,7 @@ def main():
         (ROOT / name).mkdir(exist_ok=True)
     if args.refresh:
         for name in ['numpy.json', 'language.json', 'run_provenance.json', 'gate_ablation.json']:
-            shutil.copy2(ROOT.parents[1] / 'results' / name, ROOT / 'data' / name)
+            shutil.copy2(ROOT.parents[1] / 'hw1/HW1_Release/results' / name, ROOT / 'data' / name)
     numpy_log = json.loads((ROOT / 'data/numpy.json').read_text())
     log = json.loads((ROOT / 'data/language.json').read_text())
     modes = ['dense_compute', 'moe', 'dense_parameter']

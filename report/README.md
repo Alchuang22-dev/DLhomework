@@ -1,9 +1,6 @@
-# Homework 1 LaTeX report
+# Homework reports
 
-The self-contained project is in `iclr_hw1/`; its main document is `main.tex`.
-It uses the ICLR 2026 style, with English text and sections matching the assignment.
-The official style files are unchanged. Author-visible mode is enabled, and the
-coursework header replaces the conference-publication header in the document.
+HW1 and HW2 have separate source files, figures and PDFs in `hw1/` and `hw2/`. Both use the ICLR 2026 style and bibliography files in `template/`.
 
 Template source: [ICLR 2026 author guide](https://iclr.cc/Conferences/2026/AuthorGuide)
 and [ICLR Master Template](https://github.com/ICLR/Master-Template/tree/master/iclr2026).
@@ -11,14 +8,16 @@ The `.sty` and `.bst` files were copied from the locally bundled ICLR 2026 templ
 
 ## Compile
 
-Open `iclr_hw1/` in Codex's LaTeX editor, or upload the contents of that directory
-to Overleaf and choose pdfLaTeX. All report figures and data snapshots are included.
-No Python environment is needed just to compile the saved report.
+From the repository root, build either report with pdfLaTeX and latexmk.
 
 ```sh
-cd iclr_hw1
-latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+make -C report/hw1
+make -C report/hw2
 ```
+
+The PDFs are [HW1](hw1/main.pdf) and [HW2](hw2/report.pdf). Each build uses
+the figures in its own report directory. To compile in another checkout, keep
+the report directory and its sibling `template/` together.
 
 This Mac already has TeX Live 2026 in `/Library/TeX/texbin`. If it is not on PATH:
 
@@ -26,14 +25,14 @@ This Mac already has TeX Live 2026 in `/Library/TeX/texbin`. If it is not on PAT
 PATH="/Library/TeX/texbin:$PATH" make
 ```
 
-The generated file is `iclr_hw1/main.pdf`.
+## Edit and refresh HW1
 
-## Edit and refresh
+The following paths and commands are relative to `report/hw1/`.
 
 - `main.tex`: title, student name/ID, package configuration, document structure.
 - `sections/part1.tex`: embeds the two handwritten pages, followed by the SGD pseudocode for Task 1.3.4.
-- `listings/sgd_pseudocode.py`: exact Python code block extracted from `../../results/pseudocode.md`; update this snapshot if the source pseudocode changes.
-- `figures/task1_handwritten.pdf`: unchanged copy of `../../results/task1.pdf`.
+- `listings/sgd_pseudocode.py`: exact Python code block extracted from `../../hw1/HW1_Release/results/pseudocode.md`; update this snapshot if the source pseudocode changes.
+- `figures/task1_handwritten.pdf`: unchanged copy of `../../hw1/HW1_Release/results/task1.pdf`.
 - `sections/part2.tex`: completed NumPy implementation/check/training results.
 - `sections/part3.tex`: completed Task 1/2 and inclusion of Task 3.
 - `sections/task3_investigation.tex`: fixed-expert gate-weight experiment (Task 3.4.3), with one table and one figure.
@@ -43,7 +42,7 @@ The generated file is `iclr_hw1/main.pdf`.
 - `generated/`: tables generated from those JSON files.
 - `figures/`: vector PDF figures suitable for the report.
 
-To refresh from `../../results/` after new experiments:
+To refresh from `../../hw1/HW1_Release/results/` after new experiments:
 
 ```sh
 python prepare_results.py --refresh
