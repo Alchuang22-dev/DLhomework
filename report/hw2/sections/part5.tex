@@ -1,0 +1,31 @@
+\section{Does the optimizer change which proteins benefit most?}
+The three optimizers gave similar mean validation NLLs in Part~4.
+The hypothesis was that they also rank individual proteins similarly by the
+benefit of refinement. For each of 40 validation chains matched by identifier,
+we computed $\Delta=\mathrm{NLL}_{\mathrm{GNN}}-\mathrm{NLL}_{\mathrm{CNN}}$
+and assigned rank~1 to the largest reduction. We compared each pair of rankings
+using Spearman's $\rho$ and checked overlap among the ten largest reductions.
+All runs shared the frozen CNN, predicted graph, initialization, query schedule
+and 200-update budget. Validation NLL selected steps 150, 150 and 200 for
+SGD, Momentum and Adam, respectively.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.91\linewidth]{optimizer_ranks.pdf}
+\caption{Validation chains ordered by mean $\Delta$, read down the left half
+then down the right. Numbers give each optimizer's rank among all 40 chains.
+Blue indicates lower NLL after refinement and red indicates higher NLL.}
+\label{fig:optimizer-ranks}
+\end{figure}
+
+The same ten chains ranked in the top ten for all three optimizers
+(Figure~\ref{fig:optimizer-ranks}). Across all chains, $\rho$ was 0.9977
+for SGD--Momentum, 0.9994 for SGD--Adam and 0.9974 for Momentum--Adam.
+No chain moved more than three places. Nineteen chains improved under all
+three, nineteen worsened under all three, and two changed sign.
+Even within the 19 shared beneficiaries, pairwise $\rho$ ranged from
+0.9947 to 0.9982. The largest beneficiary, \texttt{1O7D\_2\_B}, gained
+0.135, 0.184 and 0.133 NLL units under SGD, Momentum and Adam.
+Thus the optimizers differed in correction size while largely preserving
+which proteins benefited most. This conclusion is limited to one seed and
+the validation chains also used for checkpoint selection.
