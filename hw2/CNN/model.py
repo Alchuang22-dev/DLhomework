@@ -11,8 +11,9 @@ class ResidualBlock(nn.Module):
         self.conv2 = nn.Conv2d(16, 16, 3, padding=dilation, dilation=dilation)
 
     def forward(self, x):
-        """TODO CNN: implement ResidualBlock.forward according to the handout"""
-        raise NotImplementedError('TODO CNN: implement ResidualBlock.forward according to the handout')
+        """Apply the convolutional branch and activate the residual sum."""
+        branch = self.conv2(F.relu(self.conv1(x)))
+        return F.relu(x + branch)
 
 class DistanceCNN(nn.Module):
 
@@ -29,5 +30,6 @@ class DistanceCNN(nn.Module):
         return self.head(self.block2(self.block1(F.relu(self.stem(x)))))
 
     def forward(self, x):
-        """TODO CNN: implement DistanceCNN.forward according to the handout"""
-        raise NotImplementedError('TODO CNN: implement DistanceCNN.forward according to the handout')
+        """Average logits from both spatial orientations in the input orientation."""
+        transposed_x = self.raw(x.transpose(-1, -2))
+        return 0.5 * (self.raw(x) + transposed_x.transpose(-1, -2))

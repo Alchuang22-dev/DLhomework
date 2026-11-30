@@ -1,4 +1,4 @@
-"""Student scaffold: implement Adam.step; SGD and Momentum are provided."""
+"""SGD, Momentum, and Adam for the optimizer comparison."""
 import torch
 
 class BaseOptimizer:
@@ -49,8 +49,19 @@ class Adam(BaseOptimizer):
 
     @torch.no_grad()
     def step(self):
-        """TODO Optimization: implement Adam.step according to the handout"""
-        raise NotImplementedError('TODO Optimization: implement Adam.step according to the handout')
+        """Apply one bias-corrected Adam update to all parameters."""
+        self.check_gradients()
+        self.t += 1
+        beta1, beta2 = self.betas
+        first_bias_correction = 1 - beta1 ** self.t
+        second_bias_correction = 1 - beta2 ** self.t
+        for param, first, second in zip(self.params, self.m, self.u):
+            grad = param.grad
+            first.mul_(beta1).add_(grad, alpha=1 - beta1)
+            second.mul_(beta2).addcmul_(grad, grad, value=1 - beta2)
+            mean = first / first_bias_correction
+            variance = second / second_bias_correction
+            param.addcdiv_(mean, variance.sqrt() + self.eps, value=-self.lr)
 
 def make_optimizer(params, name, lr=None):
     if name == 'sgd':
