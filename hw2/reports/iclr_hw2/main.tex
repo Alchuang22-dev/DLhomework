@@ -1,0 +1,29 @@
+\documentclass{article}
+\usepackage{iclr2026_conference,times}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\title{Homework 2\\Learning residue-pair distances with CNNs and GNNs}
+\author{Zhang Zeyu\\Student ID 2026213422\\Deep Learning (84100343-0)\\Tsinghua University, Autumn 2026}
+\iclrfinalcopy
+\begin{document}
+\maketitle
+\lhead{Deep Learning (Autumn 2026) --- Homework 2}
+\raggedbottom
+\begin{abstract}
+How does graph refinement change a CNN's distance predictions? On 40 test chains,
+the plain CNN placed true long-range contacts in 6.49\% of its top-ranked pairs.
+Adding sequence edges raised this precision to 8.71\%, even as mean distance
+negative log-likelihood rose from 2.31963 to 2.33762. Adding predicted contacts
+to the graph gave little further change. A separate 200-update comparison
+placed Momentum first on validation loss for the GNN, while Adam ranked first
+in the supplied CNN runs.
+\end{abstract}
+\setcounter{section}{1}
+\input{sections/part2}
+\clearpage
+\input{sections/part3}
+\clearpage
+\input{sections/part4}
+\end{document}

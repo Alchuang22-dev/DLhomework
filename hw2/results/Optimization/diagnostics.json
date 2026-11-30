@@ -1,0 +1,45 @@
+{
+  "unit": "Optimization",
+  "passed": true,
+  "checks": [
+    {
+      "name": "sgd_multi_tensor",
+      "passed": true,
+      "max_parameter_error": 0.0,
+      "steps": 5,
+      "tensors": 2,
+      "state_persistence_and_bias_correction": "checked by multi-step parameter trajectories"
+    },
+    {
+      "name": "momentum_multi_tensor",
+      "passed": true,
+      "max_parameter_error": 0.0,
+      "steps": 5,
+      "tensors": 2,
+      "state_persistence_and_bias_correction": "checked by multi-step parameter trajectories"
+    },
+    {
+      "name": "adam_multi_tensor",
+      "passed": true,
+      "max_parameter_error": 0.0,
+      "steps": 5,
+      "tensors": 2,
+      "state_persistence_and_bias_correction": "checked by multi-step parameter trajectories"
+    }
+  ],
+  "metadata": {
+    "device": "cpu",
+    "python": "3.13.5",
+    "torch": "2.9.1",
+    "numpy": "2.4.1",
+    "platform": "macOS-15.5-arm64-arm-64bit-Mach-O",
+    "threads": 4,
+    "interop_threads": 1,
+    "manifest_id": "hw2-proteinnet7-cath43-20261103-v3",
+    "manifest_sha256": "ec1220f3d1c8fd0ccc98d2c20349ec68936014ef311d83057dcbc69aed649296",
+    "seed": 416,
+    "dtype": "float32",
+    "release_revision": "r9",
+    "selection_metric": "full_chain_macro_nll"
+  }
+}

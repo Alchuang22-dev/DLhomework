@@ -1,0 +1,53 @@
+\section{GNN refinement of the frozen CNN}
+\subsection{Graph construction and permutation checks}
+Sequence edges join adjacent original positions. The predicted graph adds each
+node's top eight eligible contacts (separation $\geq6$), breaking ties by
+original position. Including reverse edges can raise the final degree above eight.
+Each layer averages incoming messages before the residual update, using a zero
+mean for isolated nodes. The pair head corrects the prior using the sum and
+absolute difference of the two endpoint states.
+
+All nine public GNN checks passed, including edge selection, empty-graph
+gradients and endpoint symmetry. The public float64 permutation error was
+$8.88\times10^{-16}$. A separate test used the trained predicted-edge GNN
+at step 300 on validation chain \texttt{1XRD\_1\_A} (52 nodes, 102 directed
+sequence edges, 654 directed predicted-graph edges). It shuffled node features,
+original positions and both prior axes together, rebuilt the graph, and
+remapped 1,081 query pairs using the inverse permutation. The maximum absolute
+logit difference was $9.54\times10^{-7}$ in float32. With all prior scores tied,
+the graph had 812 directed edges and the error was $1.49\times10^{-8}$.
+Both edge sets matched exactly after restoring node order, and the tied case
+matched selection by smallest eligible original position.
+
+\subsection{Effect of predicted edges}
+Both GNNs used the plain CNN selected at step 300 (checkpoint SHA-256 prefix
+\texttt{1b2dba708a99}), with cached predictions verified for all 280 chains.
+The cached baseline differed from the source CNN in NLL by
+$1.79\times10^{-8}$ on validation and $5.96\times10^{-9}$ on test.
+Precision@$L$ agreed exactly on both splits. The runs shared the initial weights,
+queries and 300 Adam updates at $10^{-4}$. Both selected step 300.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.94\linewidth]{GNN.png}
+\caption{Query loss and full-validation NLL nearly coincide across graph configurations.}
+\end{figure}
+\begin{table}[ht]
+\centering
+\caption{Refinement relative to the same frozen plain CNN.}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Validation} & \multicolumn{2}{c}{Test}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & NLL & P@$L$ (\%) & NLL & P@$L$ (\%)\\
+\midrule
+Frozen plain CNN & 2.101081 & 7.89 & 2.319629 & 6.49\\
+CNN + sequence GNN & 2.084184 & 8.34 & 2.337615 & 8.71\\
+CNN + predicted GNN & 2.084178 & 8.32 & 2.337628 & 8.59\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both GNNs improved test contact ranking but raised test NLL, which scores
+all eligible pairs across 16 bins. Predicted edges lowered validation NLL by
+only $0.000006$ and slightly reduced precision on both splits. False contacts
+could dilute the mean incoming message by linking unrelated residues.

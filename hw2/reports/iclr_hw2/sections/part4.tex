@@ -1,0 +1,55 @@
+\section{Optimizers on the same refinement task}
+\subsection{Adam update and reference check}
+Adam retains a first moment, a second moment and an update counter. It corrects
+both moments for their initial zero values and divides the corrected first
+moment by the square root of the corrected second moment plus $\epsilon$.
+The float64 public test tracked two parameter tensors for five updates against
+the PyTorch implementation, using $\beta_1=0.8$, $\beta_2=0.95$ and
+$\epsilon=10^{-7}$. Adam passed with maximum absolute parameter error
+\textbf{0}. The SGD and Momentum reference checks also passed.
+
+\subsection{Fixed-budget optimizer comparison}
+Each run restarted the supplied predicted-edge GNN from the same
+zero-correction initialization. The frozen CNN, graph, 200 batches of training
+queries and gradient-norm clip of 1 were shared. SGD used learning rate 0.05.
+Momentum used 0.01 and coefficient 0.9. Adam used $10^{-4}$,
+$(\beta_1,\beta_2)=(0.9,0.999)$ and $\epsilon=10^{-8}$.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{Optimization.png}
+\caption{Optimizer trajectories over 200 updates. The right panel shows the four
+eligible checkpoints. SGD and Momentum selected step 150, while Adam selected 200.}
+\end{figure}
+\begin{table}[ht]
+\centering
+\caption{Selected-checkpoint metrics for the predicted-edge GNN. Update time
+sums the timed training updates after warm-up and excludes validation and test evaluation.}
+\begin{tabular}{lrrrrrr}
+\toprule
+& & \multicolumn{2}{c}{Validation} & \multicolumn{2}{c}{Test} & Update\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Optimizer & Step & NLL & P@$L$ (\%) & NLL & P@$L$ (\%) & time (s)\\
+\midrule
+SGD & 150 & 2.08607 & 7.94 & 2.33221 & 6.60 & 0.246\\
+Momentum & 150 & 2.08471 & 7.95 & 2.34200 & 6.77 & 0.252\\
+Adam & 200 & 2.08560 & 8.06 & 2.33149 & 7.11 & 0.286\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Comparison with the supplied CNN runs.}
+On GNN validation NLL, Momentum ranked first (2.08471), followed by Adam
+(2.08560) and SGD (2.08607). In the supplied 200-update CNN logs, Adam ranked
+first (2.12116), ahead of SGD (2.14477) and Momentum (2.15989). Momentum
+therefore moved from last to first across tasks. The CNN learned a distance
+distribution from pair features, while the GNN learned a correction to a
+frozen distribution. Adam also used $10^{-3}$ for the CNN and $10^{-4}$ for
+the GNN. These runs cannot isolate the effect of the task from that of the
+learning rate.
+
+\paragraph{AI use statement.}
+OpenAI Codex reviewed the Part 2--4 implementation and edited graph
+construction and the Adam bias-correction calculation. It ran the public
+diagnostics before and after those edits, then ran the fixed-budget experiments
+in the specified environment. Codex drafted these sections using the saved
+metrics, plots and trained-checkpoint permutation check.

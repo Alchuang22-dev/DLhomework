@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "files": 574,
+  "dataset_id": "hw2-proteinnet7-cath43-20261103-v3",
+  "counts": {
+    "test": 40,
+    "validation": 40,
+    "train": 200
+  },
+  "python": "3.13.5",
+  "torch": "2.9.1",
+  "numpy": "2.4.1"
+}

@@ -1,0 +1,84 @@
+{
+  "unit": "GNN",
+  "passed": true,
+  "checks": [
+    {
+      "name": "edges_0",
+      "passed": true,
+      "nodes": 32,
+      "directed_edges": 452,
+      "max_in_degree": 27
+    },
+    {
+      "name": "edges_1",
+      "passed": true,
+      "nodes": 4,
+      "directed_edges": 12,
+      "max_in_degree": 3
+    },
+    {
+      "name": "edges_2",
+      "passed": true,
+      "nodes": 12,
+      "directed_edges": 22,
+      "max_in_degree": 2
+    },
+    {
+      "name": "edges_3",
+      "passed": true,
+      "nodes": 8,
+      "directed_edges": 14,
+      "max_in_degree": 2
+    },
+    {
+      "name": "edges_4",
+      "passed": true,
+      "nodes": 3,
+      "directed_edges": 0,
+      "max_in_degree": 0
+    },
+    {
+      "name": "message_layer_0",
+      "passed": true,
+      "output_error": 0.0,
+      "gradient_error": 0.0,
+      "isolated": false
+    },
+    {
+      "name": "message_layer_1",
+      "passed": true,
+      "output_error": 0.0,
+      "gradient_error": 0.0,
+      "isolated": true
+    },
+    {
+      "name": "pair_head",
+      "passed": true,
+      "output_error": 0.0,
+      "symmetry_error": 0.0
+    },
+    {
+      "name": "model_and_rebuilt_permutation",
+      "passed": true,
+      "parameters": 14512,
+      "output_error": 0.0,
+      "permutation_error": 8.881784197001252e-16,
+      "tied_scores_included": true
+    }
+  ],
+  "metadata": {
+    "device": "cpu",
+    "python": "3.13.5",
+    "torch": "2.9.1",
+    "numpy": "2.4.1",
+    "platform": "macOS-15.5-arm64-arm-64bit-Mach-O",
+    "threads": 4,
+    "interop_threads": 1,
+    "manifest_id": "hw2-proteinnet7-cath43-20261103-v3",
+    "manifest_sha256": "ec1220f3d1c8fd0ccc98d2c20349ec68936014ef311d83057dcbc69aed649296",
+    "seed": 416,
+    "dtype": "float32",
+    "release_revision": "r9",
+    "selection_metric": "full_chain_macro_nll"
+  }
+}

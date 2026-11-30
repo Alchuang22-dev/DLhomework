@@ -1,0 +1,39 @@
+{
+  "unit": "CNN",
+  "passed": true,
+  "checks": [
+    {
+      "name": "cnn_plain",
+      "passed": true,
+      "parameters": 9888,
+      "output_error": 2.220446049250313e-16,
+      "transpose_error": 0.0,
+      "gradient_error": 5.329070518200751e-15,
+      "central_context_error": 0.0
+    },
+    {
+      "name": "cnn_dilated",
+      "passed": true,
+      "parameters": 9888,
+      "output_error": 2.220446049250313e-16,
+      "transpose_error": 0.0,
+      "gradient_error": 3.552713678800501e-15,
+      "central_context_error": 0.0
+    }
+  ],
+  "metadata": {
+    "device": "cpu",
+    "python": "3.13.5",
+    "torch": "2.9.1",
+    "numpy": "2.4.1",
+    "platform": "macOS-15.5-arm64-arm-64bit-Mach-O",
+    "threads": 4,
+    "interop_threads": 1,
+    "manifest_id": "hw2-proteinnet7-cath43-20261103-v3",
+    "manifest_sha256": "ec1220f3d1c8fd0ccc98d2c20349ec68936014ef311d83057dcbc69aed649296",
+    "seed": 416,
+    "dtype": "float32",
+    "release_revision": "r9",
+    "selection_metric": "full_chain_macro_nll"
+  }
+}

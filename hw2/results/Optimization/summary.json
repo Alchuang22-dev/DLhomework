@@ -1,0 +1,347 @@
+{
+  "unit": "Optimization",
+  "metadata": {
+    "device": "cpu",
+    "python": "3.13.5",
+    "torch": "2.9.1",
+    "numpy": "2.4.1",
+    "platform": "macOS-15.5-arm64-arm-64bit-Mach-O",
+    "threads": 4,
+    "interop_threads": 1,
+    "manifest_id": "hw2-proteinnet7-cath43-20261103-v3",
+    "manifest_sha256": "ec1220f3d1c8fd0ccc98d2c20349ec68936014ef311d83057dcbc69aed649296",
+    "seed": 416,
+    "dtype": "float32",
+    "release_revision": "r9",
+    "selection_metric": "full_chain_macro_nll"
+  },
+  "baseline": {
+    "name": "part2_plain_cnn",
+    "validation": {
+      "nll": 2.101081332564354,
+      "nll_chains": 40,
+      "precision_at_l": 0.07891596864783106,
+      "precision_at_l_chains": 40,
+      "chains": 40,
+      "valid_pairs": 94985
+    },
+    "test": {
+      "nll": 2.319629007577896,
+      "nll_chains": 40,
+      "precision_at_l": 0.06493278052710556,
+      "precision_at_l_chains": 40,
+      "chains": 40,
+      "valid_pairs": 85551
+    }
+  },
+  "runs": [
+    {
+      "configuration": "sgd",
+      "updates": 200,
+      "parameters": 14512,
+      "selected_step": 150,
+      "selected_validation_nll": 2.0860689103603365,
+      "validation": {
+        "nll": 2.0860689103603365,
+        "nll_chains": 40,
+        "precision_at_l": 0.0793995036561656,
+        "precision_at_l_chains": 40,
+        "chains": 40,
+        "valid_pairs": 94985
+      },
+      "test": {
+        "nll": 2.3322074949741363,
+        "nll_chains": 40,
+        "precision_at_l": 0.06598826683970502,
+        "precision_at_l_chains": 40,
+        "chains": 40,
+        "valid_pairs": 85551
+      },
+      "update_seconds": 0.24648566404357553,
+      "validation_seconds": 0.22901966702193022,
+      "validation_evaluations": 4,
+      "test_evaluations": 1,
+      "selection_metric": "full_chain_macro_nll",
+      "checkpoint_candidates": [
+        50,
+        100,
+        150,
+        200
+      ],
+      "evaluation_seconds": 0.30767012503929436,
+      "run_seconds": 1.1746989591047168,
+      "process_peak_rss_mib": 377.6875,
+      "metadata": {
+        "device": "cpu",
+        "python": "3.13.5",
+        "torch": "2.9.1",
+        "numpy": "2.4.1",
+        "platform": "macOS-15.5-arm64-arm-64bit-Mach-O",
+        "threads": 4,
+        "interop_threads": 1,
+        "manifest_id": "hw2-proteinnet7-cath43-20261103-v3",
+        "manifest_sha256": "ec1220f3d1c8fd0ccc98d2c20349ec68936014ef311d83057dcbc69aed649296",
+        "seed": 416,
+        "dtype": "float32",
+        "release_revision": "r9",
+        "selection_metric": "full_chain_macro_nll"
+      },
+      "checkpoint": "sgd.pt",
+      "checkpoint_sha256": "259275c6eb7571a9ccb5ae7f2c5718d16fa9a4f05281d5359e4333d538057340",
+      "task": "gnn",
+      "learning_rate": 0.05,
+      "prior_source": {
+        "format": "hw2-cnn-priors-v1",
+        "source": "part2_plain",
+        "cnn_configuration": "plain",
+        "dataset_id": "hw2-proteinnet7-cath43-20261103-v3",
+        "data_manifest_sha256": "ec1220f3d1c8fd0ccc98d2c20349ec68936014ef311d83057dcbc69aed649296",
+        "cnn_checkpoint_sha256": "1b2dba708a99e0a2d76605920350258a31e08c8b87ff16d0aaf1d71726288437",
+        "cnn_updates": 300,
+        "cnn_selected_step": 300,
+        "selection_metric": "full_chain_macro_nll",
+        "cnn_metrics": {
+          "validation": {
+            "nll": 2.1010813146829603,
+            "nll_chains": 40,
+            "precision_at_l": 0.07891596864783106,
+            "precision_at_l_chains": 40,
+            "chains": 40,
+            "valid_pairs": 94985
+          },
+          "test": {
+            "nll": 2.3196290135383606,
+            "nll_chains": 40,
+            "precision_at_l": 0.06493278052710556,
+            "precision_at_l_chains": 40,
+            "chains": 40,
+            "valid_pairs": 85551
+          }
+        },
+        "storage": "float32 log_softmax, all residue pairs",
+        "export_seconds": 1.2366841251496226,
+        "verified_chains": 280
+      }
+    },
+    {
+      "configuration": "momentum",
+      "updates": 200,
+      "parameters": 14512,
+      "selected_step": 150,
+      "selected_validation_nll": 2.0847114443778993,
+      "validation": {
+        "nll": 2.0847114443778993,
+        "nll_chains": 40,
+        "precision_at_l": 0.0794821060034904,
+        "precision_at_l_chains": 40,
+        "chains": 40,
+        "valid_pairs": 94985
+      },
+      "test": {
+        "nll": 2.341999667882919,
+        "nll_chains": 40,
+        "precision_at_l": 0.06769586713004114,
+        "precision_at_l_chains": 40,
+        "chains": 40,
+        "valid_pairs": 85551
+      },
+      "update_seconds": 0.2517882096581161,
+      "validation_seconds": 0.22627062490209937,
+      "validation_evaluations": 4,
+      "test_evaluations": 1,
+      "selection_metric": "full_chain_macro_nll",
+      "checkpoint_candidates": [
+        50,
+        100,
+        150,
+        200
+      ],
+      "evaluation_seconds": 0.32350945798680186,
+      "run_seconds": 1.0997207500040531,
+      "process_peak_rss_mib": 382.8125,
+      "metadata": {
+        "device": "cpu",
+        "python": "3.13.5",
+        "torch": "2.9.1",
+        "numpy": "2.4.1",
+        "platform": "macOS-15.5-arm64-arm-64bit-Mach-O",
+        "threads": 4,
+        "interop_threads": 1,
+        "manifest_id": "hw2-proteinnet7-cath43-20261103-v3",
+        "manifest_sha256": "ec1220f3d1c8fd0ccc98d2c20349ec68936014ef311d83057dcbc69aed649296",
+        "seed": 416,
+        "dtype": "float32",
+        "release_revision": "r9",
+        "selection_metric": "full_chain_macro_nll"
+      },
+      "checkpoint": "momentum.pt",
+      "checkpoint_sha256": "f512b6d67943283d17ae580f0ed956944cba113c379468778d54002f6270863f",
+      "task": "gnn",
+      "learning_rate": 0.01,
+      "prior_source": {
+        "format": "hw2-cnn-priors-v1",
+        "source": "part2_plain",
+        "cnn_configuration": "plain",
+        "dataset_id": "hw2-proteinnet7-cath43-20261103-v3",
+        "data_manifest_sha256": "ec1220f3d1c8fd0ccc98d2c20349ec68936014ef311d83057dcbc69aed649296",
+        "cnn_checkpoint_sha256": "1b2dba708a99e0a2d76605920350258a31e08c8b87ff16d0aaf1d71726288437",
+        "cnn_updates": 300,
+        "cnn_selected_step": 300,
+        "selection_metric": "full_chain_macro_nll",
+        "cnn_metrics": {
+          "validation": {
+            "nll": 2.1010813146829603,
+            "nll_chains": 40,
+            "precision_at_l": 0.07891596864783106,
+            "precision_at_l_chains": 40,
+            "chains": 40,
+            "valid_pairs": 94985
+          },
+          "test": {
+            "nll": 2.3196290135383606,
+            "nll_chains": 40,
+            "precision_at_l": 0.06493278052710556,
+            "precision_at_l_chains": 40,
+            "chains": 40,
+            "valid_pairs": 85551
+          }
+        },
+        "storage": "float32 log_softmax, all residue pairs",
+        "export_seconds": 1.2366841251496226,
+        "verified_chains": 280
+      }
+    },
+    {
+      "configuration": "adam",
+      "updates": 200,
+      "parameters": 14512,
+      "selected_step": 200,
+      "selected_validation_nll": 2.08560012280941,
+      "validation": {
+        "nll": 2.08560012280941,
+        "nll_chains": 40,
+        "precision_at_l": 0.08062592927321165,
+        "precision_at_l_chains": 40,
+        "chains": 40,
+        "valid_pairs": 94985
+      },
+      "test": {
+        "nll": 2.3314932763576506,
+        "nll_chains": 40,
+        "precision_at_l": 0.07106195216762237,
+        "precision_at_l_chains": 40,
+        "chains": 40,
+        "valid_pairs": 85551
+      },
+      "update_seconds": 0.2862680845428258,
+      "validation_seconds": 0.2282511666417122,
+      "validation_evaluations": 4,
+      "test_evaluations": 1,
+      "selection_metric": "full_chain_macro_nll",
+      "checkpoint_candidates": [
+        50,
+        100,
+        150,
+        200
+      ],
+      "evaluation_seconds": 0.2992759579792619,
+      "run_seconds": 1.1565006249584258,
+      "process_peak_rss_mib": 382.8125,
+      "metadata": {
+        "device": "cpu",
+        "python": "3.13.5",
+        "torch": "2.9.1",
+        "numpy": "2.4.1",
+        "platform": "macOS-15.5-arm64-arm-64bit-Mach-O",
+        "threads": 4,
+        "interop_threads": 1,
+        "manifest_id": "hw2-proteinnet7-cath43-20261103-v3",
+        "manifest_sha256": "ec1220f3d1c8fd0ccc98d2c20349ec68936014ef311d83057dcbc69aed649296",
+        "seed": 416,
+        "dtype": "float32",
+        "release_revision": "r9",
+        "selection_metric": "full_chain_macro_nll"
+      },
+      "checkpoint": "adam.pt",
+      "checkpoint_sha256": "913544d17c358f40533c93f0a1ef4c31093f4a740128767493561986d4f4d6b9",
+      "task": "gnn",
+      "learning_rate": 0.0001,
+      "prior_source": {
+        "format": "hw2-cnn-priors-v1",
+        "source": "part2_plain",
+        "cnn_configuration": "plain",
+        "dataset_id": "hw2-proteinnet7-cath43-20261103-v3",
+        "data_manifest_sha256": "ec1220f3d1c8fd0ccc98d2c20349ec68936014ef311d83057dcbc69aed649296",
+        "cnn_checkpoint_sha256": "1b2dba708a99e0a2d76605920350258a31e08c8b87ff16d0aaf1d71726288437",
+        "cnn_updates": 300,
+        "cnn_selected_step": 300,
+        "selection_metric": "full_chain_macro_nll",
+        "cnn_metrics": {
+          "validation": {
+            "nll": 2.1010813146829603,
+            "nll_chains": 40,
+            "precision_at_l": 0.07891596864783106,
+            "precision_at_l_chains": 40,
+            "chains": 40,
+            "valid_pairs": 94985
+          },
+          "test": {
+            "nll": 2.3196290135383606,
+            "nll_chains": 40,
+            "precision_at_l": 0.06493278052710556,
+            "precision_at_l_chains": 40,
+            "chains": 40,
+            "valid_pairs": 85551
+          }
+        },
+        "storage": "float32 log_softmax, all residue pairs",
+        "export_seconds": 1.2366841251496226,
+        "verified_chains": 280
+      }
+    }
+  ],
+  "task": "gnn",
+  "cnn_baseline_validation_csv": "cnn_baseline_validation.csv",
+  "prior_source": {
+    "format": "hw2-cnn-priors-v1",
+    "source": "part2_plain",
+    "cnn_configuration": "plain",
+    "dataset_id": "hw2-proteinnet7-cath43-20261103-v3",
+    "data_manifest_sha256": "ec1220f3d1c8fd0ccc98d2c20349ec68936014ef311d83057dcbc69aed649296",
+    "cnn_checkpoint_sha256": "1b2dba708a99e0a2d76605920350258a31e08c8b87ff16d0aaf1d71726288437",
+    "cnn_updates": 300,
+    "cnn_selected_step": 300,
+    "selection_metric": "full_chain_macro_nll",
+    "cnn_metrics": {
+      "validation": {
+        "nll": 2.1010813146829603,
+        "nll_chains": 40,
+        "precision_at_l": 0.07891596864783106,
+        "precision_at_l_chains": 40,
+        "chains": 40,
+        "valid_pairs": 94985
+      },
+      "test": {
+        "nll": 2.3196290135383606,
+        "nll_chains": 40,
+        "precision_at_l": 0.06493278052710556,
+        "precision_at_l_chains": 40,
+        "chains": 40,
+        "valid_pairs": 85551
+      }
+    },
+    "storage": "float32 log_softmax, all residue pairs",
+    "export_seconds": 1.2366841251496226,
+    "verified_chains": 280
+  },
+  "cnn_baseline_check": {
+    "validation": {
+      "nll": 1.7881393699070713e-08,
+      "precision_at_l": 0.0
+    },
+    "test": {
+      "nll": 5.9604645663569045e-09,
+      "precision_at_l": 0.0
+    }
+  }
+}

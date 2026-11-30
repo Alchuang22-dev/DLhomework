@@ -1,0 +1,30 @@
+{
+  "chain_id": "1XRD_1_A",
+  "split": "validation",
+  "chain_selection": "first in manifest",
+  "checkpoint": "predicted.pt",
+  "checkpoint_sha256": "3dca99b5ed7bf6b8960048a9ae9afe9939fc1b39765a1efa75f753e73522d109",
+  "selected_step": 300,
+  "permutation_seed": 416,
+  "dtype": "float32",
+  "nodes": 52,
+  "valid_query_pairs": 1081,
+  "cases": {
+    "frozen_cnn": {
+      "directed_edges": 654,
+      "same_original_edges": true,
+      "max_abs_logit_error": 9.5367431640625e-07
+    },
+    "all_scores_tied": {
+      "directed_edges": 812,
+      "same_original_edges": true,
+      "max_abs_logit_error": 1.4901161193847656e-08,
+      "tie_break_matches_smallest_original_indices": true
+    }
+  },
+  "directed_edges": {
+    "sequence": 102,
+    "predicted": 654
+  },
+  "passed": true
+}

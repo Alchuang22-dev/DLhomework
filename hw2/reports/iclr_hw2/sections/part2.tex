@@ -1,0 +1,88 @@
+\section{CNN distance prediction}
+\subsection{Residual block and transpose consistency}
+Each residual block applies a convolution, ReLU and a second convolution, adds
+the input, then applies ReLU. For pair features $X$, the output logits are
+$[f(X)+f(X^\top)^\top]/2$. Both calls use the same CNN, and the transpose
+exchanges the two residue axes. This gives a direct check on a rectangular
+window: reversing the axes and restoring their order must reproduce its logits.
+
+The float64 rectangular fixture maps $(2,20,7,9)$ to $(2,16,7,9)$ in
+batch, channel, row, column order. A second check crops a $32\times32$ window
+from a $56\times56$ input at zero-based row 5 and column 13. The crop maps
+$(1,20,32,32)$ to $(1,16,32,32)$. Its central $(1,16,20,20)$ logits can be
+compared directly with the corresponding full-chain output. Table~\ref{tab:checks}
+reports maximum absolute differences. The transpose error was zero on both
+the rectangular input and the off-diagonal crop.
+
+\begin{table}[ht]
+\centering
+\caption{CNN diagnostic errors. The gradient column takes the maximum over the
+input and all parameter gradients. Context compares the central crop to the full-chain prediction.}
+\label{tab:checks}
+\begin{tabular}{lrrrr}
+\toprule
+CNN & Output vs.\ reference & Gradient vs.\ reference & Transpose & Context\\
+\midrule
+Plain   & $2.22\times10^{-16}$ & $5.33\times10^{-15}$ & 0 & 0\\
+Dilated & $2.22\times10^{-16}$ & $3.55\times10^{-15}$ & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Shared experimental protocol.}
+The split contains 200 training, 40 validation and 40 test chains
+(dataset \texttt{hw2-proteinnet7-cath43-20261103-v3}). All seven runs used seed 416,
+float32 on CPU, four compute threads and one interop thread (Python 3.13.5,
+PyTorch 2.9.1, NumPy 2.4.1). Every 50 updates, the runner evaluated all 40
+validation chains. It selected the checkpoint with the lowest mean per-chain
+negative log-likelihood (NLL) and evaluated that checkpoint once on the test split.
+
+\clearpage
+\subsection{Fixed-budget comparison}
+The two CNNs started from identical weights and used the same four
+$32\times32$ windows per update for 300 Adam updates at $10^{-3}$.
+Only valid pairs in each central $20\times20$ region contributed to training.
+Full-chain NLL averages the 16-bin distance loss over resolved pairs separated
+by at least six positions, then averages over chains. Precision@$L$ ranks
+resolved pairs separated by at least 24 positions by their predicted contact
+probability and scores the top $L$ (or all candidates if fewer).
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{CNN.png}
+\caption{CNN training loss on the sampled windows (left) and mean full-chain
+validation NLL every 50 updates (right). Both models selected step 300.}
+\end{figure}
+\begin{table}[ht]
+\centering
+\caption{Full-chain CNN results. P@$L$ is mean per-chain precision in percent.
+The sequence-separation baseline assigns a distribution using sequence distance alone.}
+\label{tab:cnn}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Validation} & \multicolumn{2}{c}{Test}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & NLL & P@$L$ (\%) & NLL & P@$L$ (\%)\\
+\midrule
+Sequence-separation baseline & 2.10401 & 4.21 & 2.34614 & 3.21\\
+Plain CNN & 2.10108 & 7.89 & 2.31963 & 6.49\\
+Dilated CNN & 2.10036 & 5.63 & 2.32109 & 4.73\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both CNNs improved on the baseline on all four metrics. The dilated CNN had
+the lower validation NLL by 0.00072, while the plain CNN placed more true
+contacts among its top predictions on both splits. The lowest average
+16-bin loss and the best ranking of long-range contacts therefore belonged
+to different models on validation.
+
+\subsection{Receptive field and compute}
+Each CNN has 9,888 trainable parameters. With unit stride, the plain model's
+maximum receptive field is $9\times9$ and the dilated model's is $13\times13$.
+For one $32\times32$ window, the stem, four spatial convolutions and head
+require $32^2(20\cdot16+4\cdot9\cdot16^2+16^2)=10{,}027{,}008$ convolution
+MACs per raw call, excluding biases and elementwise operations. The two calls
+in the transpose wrapper use 20,054,016 MACs in either model. Dilation spaces
+the same nine kernel taps farther apart. That increases the accessible
+context, but 300 updates need not suffice to learn which additional positions
+help rank contacts.
