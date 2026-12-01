@@ -4,7 +4,7 @@ Each residual block applies a convolution, ReLU and a second convolution, adds
 the input, then applies ReLU. For pair features $X$, the output logits are
 $[f(X)+f(X^\top)^\top]/2$. Both calls use the same CNN, and the transpose
 exchanges the two residue axes. This gives a direct check on a rectangular
-window: reversing the axes and restoring their order must reproduce its logits.
+window.
 
 The float64 rectangular fixture maps $(2,20,7,9)$ to $(2,16,7,9)$ in
 batch, channel, row, column order. A second check crops a $32\times32$ window
@@ -84,5 +84,5 @@ require $32^2(20\cdot16+4\cdot9\cdot16^2+16^2)=10{,}027{,}008$ convolution
 MACs per raw call, excluding biases and elementwise operations. The two calls
 in the transpose wrapper use 20,054,016 MACs in either model. Dilation spaces
 the same nine kernel taps farther apart. That increases the accessible
-context, but 300 updates need not suffice to learn which additional positions
+context, but there are more updates needed to learn which additional positions
 help rank contacts.
