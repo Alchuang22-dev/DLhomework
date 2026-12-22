@@ -2,3 +2,19 @@
 hw2/data
 
 hw2/results/CNN/plain_priors
+
+
+## homework3 data
+
+hw3/hw3_data_model
+hw3/.venv/
+hw3/code/data/TinyStoriesV2-GPT4-*.txt
+hw3/code/data/imdb
+hw3/code/data/posttraining
+hw3/code/data/pretraining/*.npy
+hw3/code/data/pretraining/manifest.json
+hw3/code/data/pretraining/.prepare-*/
+hw3/code/model
+hw3/code/outputs/
+hw3/code/**/__pycache__/
+hw3/code/**/.ipynb_checkpoints/

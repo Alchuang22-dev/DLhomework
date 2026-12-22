@@ -1,0 +1,181 @@
+\section{Pre-training}
+\subsection{Transformer}
+
+\paragraph{Implementation checks.}
+The CPU checks passed for causal attention, RoPE, multi-head attention,
+SwiGLU, cross-entropy and the assembled Transformer.
+
+\paragraph{Training setup.}
+The standard Transformer (4 layers, width 512, 16 heads, 22,696,448 parameters)
+trained from scratch on the supplied TinyStories splits with the reference tokenizer
+(seed 42, FP32, Apple M4 via MPS). Each AdamW update accumulated gradients over
+four microbatches of eight 256-token sequences, for 40,960,000 targets in 5,000
+updates. The learning rate rose to $3\times10^{-4}$ over 60 updates, then followed
+a cosine decay to $3\times10^{-5}$.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.495\linewidth]{figures/transformer_train_loss.pdf}\hfill
+\includegraphics[width=.495\linewidth]{figures/transformer_validation_loss.pdf}
+\caption{Next-token cross-entropy on TinyStories. Each training point uses one
+batch. Validation uses the same 200 windows (51,200 targets) at initialization
+and every 100 updates.}
+\label{fig:transformer-loss}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Validation cross-entropy (nats per token) and perplexity for the standard Transformer.}
+\label{tab:transformer-validation}
+\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Stage & Update & Cross-entropy & Perplexity \\
+\midrule
+Initialization & 0 & 9.2832 & 10,756.0190 \\
+20\% complete & 1,000 & 2.3015 & 9.9896 \\
+Final checkpoint & 5,000 & 1.7670 & 5.8534 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Learning curves.}
+Validation loss fell by 6.98 nats per token in the first 1,000 updates and
+by another 0.53 over the remaining 4,000 (Table~\ref{tab:transformer-validation}).
+Training loss fluctuated across batches, but validation loss decreased at
+every evaluation (Figure~\ref{fig:transformer-loss}). The mean training loss
+over the last 100 updates was 1.7641, close to the final validation loss of
+1.7670. The curves show no sustained divergence in this run.
+
+\paragraph{Generated text.}
+Both 128-token samples used seed 1234, temperature 0.8 and top-$p=0.9$.
+The excerpts continue the prompt “Once upon a time, there was a little”.
+
+\begin{quote}
+\small
+\textit{Before training}\quad following cars landedessert deliveredmer heading owned\ldots
+
+\textit{After training}\quad boy named Tim. Tim had a toy that he loved very much.
+One day, Tim went for a walk with his mom. They saw a big tree with a hole.
+Tim was very curious.
+As they walked, Tim saw a pretty flower. He thought it would be fun to play
+with the flower. So, Tim and his mom took turns sliding down the tree.
+\end{quote}
+
+The trained model keeps Tim and his mother in the story across several sentences.
+Yet “So” fails to explain why wanting to play with a flower leads them to slide down a tree.
+
+\clearpage
+\subsection{Recurrent linear attention}
+\label{sec:linear}
+
+% The scan contains two answers. Display the other one in Section 3.2.
+\begingroup
+\setlength{\intextsep}{5pt}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth,trim=50bp 218bp 25bp 60bp,clip]{figures/manuscript.jpg}
+\caption{Shared projections at three time steps. Red marks the gradient path.}
+\label{fig:linear-manuscript}
+\end{figure}
+
+\paragraph{Implementation checks.}
+All seven CPU checks passed, including outputs, states and gradients.
+After training, both implementations agreed on all 512 top-1 validation predictions.
+
+\paragraph{Controlled comparison.}
+We used parallel linear attention for training, keeping the initial
+weights, data order and training settings from Section~2.1 fixed.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.90\linewidth]{figures/fig_pretraining.pdf}
+\caption{Training means over 100 updates and validation loss on 51,200 fixed targets.}
+\label{fig:pretraining-comparison}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Final validation results and training cross-entropy (CE) over updates 4,901--5,000.}
+\label{tab:pretraining-comparison}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Model & Train CE & Validation CE & Validation perplexity \\
+\midrule
+Transformer & 1.7641 & 1.7670 & 5.8534 \\
+Recurrent linear attention & 2.0567 & 2.0564 & 7.8177 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+\endgroup
+
+\clearpage
+\paragraph{Convergence.}
+Both models improved at every evaluation (Figure~\ref{fig:pretraining-comparison}).
+Validation perplexity first fell below 10 at update 1,000 for the Transformer
+and 2,200 for linear attention. The validation CE gap peaked at 0.3968 nats per
+token at update 600 and narrowed to 0.2894 at update 5,000. Linear attention
+finished with 33.56\% higher perplexity (Table~\ref{tab:pretraining-comparison}).
+Training and validation CE differed by less than 0.003 for each model.
+
+\subsubsection*{Inference efficiency as context grows}
+\label{sec:inference}
+
+\paragraph{Protocol.}
+Both final models ran on an Apple M4 (MPS, FP32, batch size 1). After three warm-ups,
+we paired identical prefixes from 20 validation windows, shuffled lengths and alternated
+model order. We synchronized MPS to time prefill through the first prediction and then
+32 greedy steps separately. Under teacher forcing, cached and full passes agreed on
+all 396 top-1 predictions across both models (maximum logit difference $2.57\times10^{-5}$).
+
+\begingroup
+\setlength{\intextsep}{9pt}
+\begin{table}[ht]
+\centering
+\caption{Medians over 20 windows. Paired decode speedup is $\mathrm{median}(t_{\rm Transformer}/t_{\rm Linear})$.}
+\label{tab:inference}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Prefill (ms)} & \multicolumn{2}{c}{Decode (tokens/s)} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Prefix $L$ & Transformer & Linear & Transformer & Linear & Speedup \\
+\midrule
+16  &  6.93 &  7.56 & 200 & 557 & $2.69\times$ \\
+32  &  5.91 &  5.95 & 187 & 533 & $2.78\times$ \\
+64  &  6.86 &  8.68 & 206 & 523 & $2.65\times$ \\
+128 &  8.65 & 11.05 & 185 & 530 & $2.90\times$ \\
+192 & 10.97 & 13.32 & 196 & 555 & $2.82\times$ \\
+224 & 12.64 & 14.36 & 194 & 569 & $2.95\times$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/inference.pdf}
+\caption{The left panel shows median time per step and interquartile ranges across
+windows. The right panel counts only active history as the context grows from
+$T=L$ to $T=L+32$ tokens.}
+\label{fig:inference}
+\end{figure}
+\endgroup
+
+\paragraph{Generation speed.}
+Linear attention had slower median prefill at every length but decoded faster
+in all 120 pairs (Table~\ref{tab:inference}). At $L=224$, it spent an extra 1.72~ms on
+prefill and decoded at 569 versus 194 tokens/s (speedup $2.95\times$, IQR $2.75$--$3.33\times$).
+Each Transformer query reads $T$ cached key-value pairs per head, while recurrent
+updates cost the same at any $T$. Neither latency curve rises consistently up to
+256 tokens (Figure~\ref{fig:inference}). Projection and dispatch costs may mask the extra
+reads. Faster decoding came with higher perplexity (Table~\ref{tab:pretraining-comparison}).
+
+\paragraph{Memory per sequence.}
+Across four layers and 16 heads, storing one key and one value per head
+costs $4\cdot16\cdot2\cdot32\cdot4$ bytes $=16$~KiB per token. Each recurrent head
+keeps a $32\times32$ matrix $S$ and a 32-element vector $z$, totaling 264~KiB
+across the model. The KV cache grows from 256~KiB at $T=16$ to 4~MiB at
+$T=256$ ($15.5\times$ the recurrent state), overtaking it at $T=17$.
+Counts exclude empty slots, weights and workspace. Peak memory can still
+grow during parallel prefill.

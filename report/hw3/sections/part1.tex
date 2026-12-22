@@ -1,0 +1,71 @@
+\section{Tokenization}
+\subsection{Byte-pair encoding on TinyStories}
+
+Byte-pair encoding (BPE) cut the held-out token count by 75.32\% (Table~\ref{tab:tokenization}).
+Training on all 2,717,495 nonempty TinyStories documents produced 9,743 merges.
+The vocabulary also includes 256 byte tokens and one reserved end-of-sequence (EOS) token.
+
+\begin{table}[ht]
+\centering
+\caption{Token counts for the 2,763 UTF-8 bytes of \texttt{eval.txt}, encoded without EOS.}
+\label{tab:tokenization}
+\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Tokenizer & Vocabulary size & Token count & Bytes per token \\
+\midrule
+Byte baseline & 256 & 2,763 & 1.0000 \\
+Byte-level BPE & 10,000 & 682 & 4.0513 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Token boundaries and exact decoding}
+
+Both inputs decoded exactly. Vertical bars separate tokens and \texttt{\textvisiblespace} marks a space.
+
+\paragraph{English.}
+The 49-byte sentence took 13 BPE tokens. Each word after \texttt{Once}
+shares a token with its leading space. The comma and period each occupy a
+separate token.
+
+\begingroup
+\newcommand{\sepmark}{\kern.12em\textcolor{black!55}{\textbar}\kern.12em}
+\newcommand{\spc}{\textvisiblespace}
+\newcommand{\smileglyph}{\raisebox{-.12em}{\twemoji[height=.87em]{1f642}}}
+{\centering\small\ttfamily
+Once\sepmark\spc upon\sepmark\spc a\sepmark\spc time\sepmark,\sepmark\spc a\sepmark
+\spc little\sepmark\spc girl\sepmark\spc found\sepmark\spc a\sepmark\spc red\sepmark\spc ball\sepmark.
+\par}
+\textit{Decoded text}\quad Once upon a time, a little girl found a red ball.
+
+\begin{CJK*}{UTF8}{gbsn}
+\paragraph{Mixed scripts and emoji.}
+The 31-byte string took 30 BPE tokens. Only \texttt{a} and \texttt{f} merged.
+Each cell shows a text fragment above its tokens in hexadecimal, read left to right.
+
+{\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cccccc@{}}
+\toprule
+C & af & é & \texttt{\spc} & 和 & 小 \\
+\texttt{43} & \texttt{6166} & \texttt{C3\sepmark A9} & \texttt{20} &
+\texttt{E5\sepmark 92\sepmark 8C} & \texttt{E5\sepmark B0\sepmark 8F} \\
+\midrule
+猫 & 一 & 起 & 玩 & 。 & \smileglyph \\
+\texttt{E7\sepmark 8C\sepmark AB} & \texttt{E4\sepmark B8\sepmark 80} &
+\texttt{E8\sepmark B5\sepmark B7} & \texttt{E7\sepmark 8E\sepmark A9} &
+\texttt{E3\sepmark 80\sepmark 82} & \texttt{F0\sepmark 9F\sepmark 99\sepmark 82} \\
+\bottomrule
+\end{tabular*}
+\par}
+% Keep the graphic emoji in the Unicode string when the decoded text is copied.
+\textit{Decoded text}\quad
+\BeginAccSupp{method=hex,unicode,ActualText=00430061006600E90020548C5C0F732B4E008D7773A93002D83DDE42}%
+Café 和小猫一起玩。\EndAccSupp{}\smileglyph
+
+One token can span several characters, as in \texttt{af}, or cover only part of one.
+For example, é spans two tokens, 猫\ spans three and the emoji spans four.
+Joining the bytes before decoding UTF-8 restores each character even when
+its individual tokens are invalid UTF-8 on their own.
+\end{CJK*}
+\endgroup

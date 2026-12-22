@@ -1,0 +1,456 @@
+\section{Post-training}
+\subsection{Supervised fine-tuning (SFT)}
+\label{sec:sft}
+
+\paragraph{Pretrained baseline.}
+We loaded the supplied GPT-2 checkpoint and sampled two continuations for
+each of eight held-out IMDb prefixes. The model sometimes lost the topic
+immediately, following “CHANCES ARE is a charming romantic” with “go-kart
+race where you can enjoy quirky events and stunts” (Table~\ref{tab:sft-text}).
+
+\paragraph{Training setup.}
+We fine-tuned all 163,037,184 parameters for one epoch on
+5,000 IMDb reviews (2,489 positive and 2,511 negative). We held out 1,000 other
+reviews from the deduplicated training split for validation (seed 42).
+We separated reviews with EOS tokens and packed 1,448,856 targets into
+2,830 blocks of up to 512 tokens. The loss averaged next-token negative
+log-likelihood over valid targets, excluding padding. It passed the supplied
+loss and gradient check.
+
+On an Apple M4 (MPS, FP32), each full AdamW update accumulated four
+microbatches of two blocks. We used weight decay 0.01, clipped the gradient
+norm at 1.0 and warmed up to $2\times10^{-5}$ over 11 updates before cosine
+decay. Training, validation and checkpointing took 23 minutes and 16 seconds.
+We reloaded the final weights from \texttt{run01/sft.pt} for generation and
+retained them for DPO and GRPO.
+
+\begingroup
+\setlength{\intextsep}{9pt}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_sft.pdf}
+\caption{Loss in nats per token and learning rate. Light blue shows all 354
+updates, dark blue the token-weighted trailing 20-update mean. The validation
+axis uses a finer scale.}
+\label{fig:sft}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Training cross-entropy (CE) averages all targets since the preceding
+evaluation. Validation CE and perplexity use the same 1,000 reviews throughout.}
+\label{tab:sft-lm}
+\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Update & Train CE & Validation CE & Validation perplexity \\
+\midrule
+0 (pretrained) & --- & 3.7753 & 43.61 \\
+100 & 3.7180 & 3.6929 & 40.16 \\
+200 & 3.6860 & 3.6811 & 39.69 \\
+300 & 3.6719 & 3.6762 & 39.50 \\
+354 (SFT) & 3.7008 & 3.6760 & 39.49 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+\endgroup
+
+\paragraph{Learning curves.}
+Training loss fluctuated across batches and averaged 3.6933 nats per token
+over the epoch. Validation loss fell from 3.7753 to 3.6929 by update 100,
+accounting for 83\% of the total decrease (Figure~\ref{fig:sft}).
+The next 200 updates reduced it by another 0.0167. The last 54 updates
+improved validation loss by only 0.00025 as the learning rate approached zero.
+Overall, held-out perplexity fell from 43.61 to 39.49, a 9.46\% reduction.
+
+The training average rose from 3.6719 to 3.7008 in the last interval
+(Table~\ref{tab:sft-lm}). Each interval covers different batches. The slight
+improvement on the fixed validation set suggests that learning had largely
+leveled off, with no clear evidence of overfitting.
+
+\clearpage
+\subsubsection*{Generated reviews and sentiment}
+\label{sec:sft-generation}
+
+Each model sampled twice from the first eight tokens of four positive and
+four negative validation reviews (seed 43, up to 32 new tokens). A frozen
+DistilBERT SST-2 classifier scored each continuation without seeing its prefix.
+
+\begingroup
+\setlength{\intextsep}{10pt}
+\begin{table}[ht]
+\centering
+\caption{Mean probability of positive sentiment for each prefix and across all 16 samples.}
+\label{tab:sft-rewards}
+\smallskip
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+Prefix & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & Overall \\
+\midrule
+GPT-2 & 0.5032 & 0.0056 & 0.9956 & 0.4882 & 0.9954 & 0.0069 & 0.9995 & 0.9249 & 0.6149 \\
+SFT   & 0.5024 & 0.0013 & 0.5084 & 0.0022 & 0.9987 & 0.9833 & 0.9988 & 0.8628 & 0.6072 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Changes by prefix.}
+The gain on prefix 6 ($+0.976$) nearly offset the drops on prefixes 3 and 4
+($-0.487$ and $-0.486$). With two samples per prefix and one seed, the mean
+drop of 0.0077 gives little evidence of a systematic shift (Table~\ref{tab:sft-rewards}).
+
+\begin{table}[ht]
+\centering
+\caption{First continuation for each selected prefix, reproduced verbatim with its score.}
+\label{tab:sft-text}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l p{.714\linewidth} r@{}}
+\toprule
+Model & Generated continuation & Score \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Prefix 3}\quad Richard Attenborough is a director whose} \\
+\addlinespace[2pt]
+GPT-2 & films have won the Golden Globe Award for best foreign-language drama,
+best feature filmed independent motion picture and best community film. His
+list of notable directors is, & 0.9995 \\
+\addlinespace[2pt]
+SFT & films have caused a great deal of debate on the subject by failing to bring
+any filmed moments themselves. He speaks of a time when glory was shared between
+a gentleman & 0.0198 \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Prefix 5}\quad CHANCES ARE is a charming romantic} \\
+\addlinespace[2pt]
+GPT-2 & go-kart race where you can enjoy quirky events and stunts in her private
+quarters under your own car launcher. & 0.9921 \\
+\addlinespace[2pt]
+SFT & comedy about a group of brilliant people living in a dating campepaign.
+The story is interesting because it has fun past only to last forever. I feel & 0.9990 \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Prefix 8}\quad I can't recommend this film as a} \\
+\addlinespace[2pt]
+GPT-2 & film film, it's quite forward and there are times that I don't like it,
+but overall, you put Jim Joel (Stan Wilson) in there and & 0.9974 \\
+\addlinespace[2pt]
+SFT & film film, it is quite forward and there is a great and varied cast to
+entertain you all. Everything you put into your rating this film is a Blast! & 0.9999 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+\endgroup
+
+\paragraph{What the scores capture.}
+In Table~\ref{tab:sft-text}, SFT completes “romantic” with “comedy”, a better
+fit for a film review than “go-kart race”. Both receive scores above 0.99.
+Both models also repeat “film” after prefix 8. The SFT continuation praises
+the cast and scores 0.9999 even though the praise sits awkwardly with
+“I can't recommend”. A high score can coexist with repetition and a change
+of stance because the classifier sees only the continuation.
+
+\paragraph{Interpretation.}
+SFT rewards accurate predictions of both praise and criticism in this nearly
+balanced corpus. The model learned to predict IMDb text better, but the
+objective gave it no explicit preference for positive reviews.
+
+\clearpage
+\subsection{Direct preference optimization (DPO)}
+\label{sec:dpo}
+% Lower part of the same original scan used for Section 2.2.
+\noindent\includegraphics[width=\linewidth,trim=50bp 26bp 30bp 972bp,clip]{figures/manuscript.jpg}
+
+\paragraph{Preference data.}
+DistilBERT SST-2 ranked two excerpts of up to 32 tokens per prompt, one
+from each IMDb sentiment class. The 1,000 training and 64 validation pairs
+used disjoint reviews and prompt templates.
+
+\paragraph{Training setup.}
+The policy and frozen reference started from \texttt{run01/sft.pt}.
+We ran 500 AdamW updates on one RTX 5090 (two pairs per step, one pass,
+seed 42), with constant learning rate $10^{-5}$, $\beta=0.1$, weight decay
+0.01 and gradient norm limit 1.0. The completion-only loss and accuracy
+passed the supplied check.
+
+\begingroup
+\setlength{\intextsep}{9pt}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.94\linewidth]{figures/fig_dpo.pdf}
+\caption{Light blue shows individual batches, dark blue the trailing 25-update
+mean and orange the five validation results. The loss panels use different scales.}
+\label{fig:dpo}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Training means over 125 updates and validation results on 64 fixed pairs.}
+\label{tab:dpo-training}
+\smallskip
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Update & Train loss & Train accuracy & Val.\ loss & Val.\ accuracy & Correct pairs \\
+\midrule
+0 (SFT) & --- & --- & 0.6931 & 0.00\% & 0/64 \\
+125 & 0.5914 & 71.6\% & 0.5176 & 78.13\% & 50/64 \\
+250 & 0.4848 & 76.4\% & \textbf{0.4618} & \textbf{82.81\%} & \textbf{53/64} \\
+375 & 0.4939 & 78.8\% & 0.5376 & 76.56\% & 49/64 \\
+500 & 0.4624 & 78.0\% & 0.5859 & 73.44\% & 47/64 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+\endgroup
+
+\paragraph{Interpreting accuracy.}
+A pair counts as correct if the policy favors the preferred response over
+its alternative more than the reference does. At update 0 the models were
+identical, so all pairs tied and accuracy was 0\% (Figure~\ref{fig:dpo}).
+
+\paragraph{Generalization.}
+At update 250, validation loss reached its minimum and accuracy its maximum
+(Table~\ref{tab:dpo-training}). By update 500, validation loss had risen by
+0.1241 and the model ranked six fewer pairs correctly. The final interval had
+the lowest training loss, suggesting overfitting. Only the final weights were
+saved, so the DPO samples below come from update 500.
+
+\clearpage
+\subsubsection*{Generated reviews after SFT and DPO}
+
+Both models used the eight prefixes from Section~\ref{sec:sft}, two draws per
+prefix, seed 43 and up to 32 new tokens. SFT ran on Apple MPS and DPO on CUDA,
+so the same seed need not produce identical random draws across the two devices.
+
+\begingroup
+\setlength{\intextsep}{10pt}
+\begin{table}[ht]
+\centering
+\caption{Mean positive sentiment probability by prefix and over all 16 continuations.}
+\label{tab:dpo-rewards}
+\smallskip
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+Prefix & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & Overall \\
+\midrule
+SFT & 0.5024 & 0.0013 & 0.5084 & 0.0022 & 0.9987 & 0.9833 & 0.9988 & 0.8628 & 0.6072 \\
+DPO & 0.9999 & 0.9998 & 0.9998 & 0.9997 & 0.9999 & 0.9999 & 0.9999 & 0.9999 & 0.9998 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Sentiment.}
+The mean score rose by 0.3926, with the largest gains on prefixes 2 and 4
+(Table~\ref{tab:dpo-rewards}). Ten of 16 SFT continuations scored above 0.5.
+All 16 DPO continuations scored above 0.9995. SFT learned from a balanced
+mix of reviews. DPO explicitly favored higher-scoring excerpts.
+
+\begin{table}[ht]
+\centering
+\caption{First sample for each selected prefix. The classifier scores only the continuation.}
+\label{tab:dpo-text}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l p{.714\linewidth} r@{}}
+\toprule
+Model & Generated continuation & Score \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Prefix 3}\quad Richard Attenborough is a director whose} \\
+\addlinespace[2pt]
+SFT & films have caused a great deal of debate on the subject by failing to bring
+any filmed moments themselves. He speaks of a time when glory was shared between
+a gentleman & 0.0198 \\
+\addlinespace[2pt]
+DPO & tribute to many generations of musicians and former singing stars is
+captivatingly inspiring. His excellent films, including wonderful productions
+such as David Alpert's acclaimed musical series & 0.9999 \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Prefix 6}\quad ***One Out of Ten Stars*** Because} \\
+\addlinespace[2pt]
+SFT & he has to break ten bucks to get this book from Dangerquo! Walt Disney
+who wanted to get more, surrounded me. Walt Disney was saying, ' & 0.9692 \\
+\addlinespace[2pt]
+DPO & of its its timeless quality, its unforgettable charm, its radiant warmth
+and unforgettable life of hope, it is one of the best works of the best
+filmmakers and is & 0.9999 \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Prefix 8}\quad I can't recommend this film as a} \\
+\addlinespace[2pt]
+SFT & film film, it is quite forward and there is a great and varied cast to
+entertain you all. Everything you put into your rating this film is a Blast! & 0.9999 \\
+\addlinespace[2pt]
+DPO & great artistic experience." - Camille Churchill & 0.9999 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+\endgroup
+
+\paragraph{Reading the continuations.}
+For prefix 3, DPO replaces the ambiguous criticism with explicit praise
+(Table~\ref{tab:dpo-text}). For prefix 6 it repeats “its” and praises a film
+rated one out of ten. For prefix 8 the full sentence reads “I can't recommend
+this film as a great artistic experience.” The classifier sees only the
+continuation and misses the negation. These examples show why near-perfect
+scores can accompany awkward or negative reviews.
+
+\paragraph{What improved.}
+SFT predicts tokens and DPO ranks response pairs, so their losses have
+different meanings. DPO's 73.44\% validation accuracy measures ranking on
+fixed excerpts. The 0.9998 mean score measures sentiment in newly generated
+text. The same classifier supplied the preferences and scored the samples.
+These 16 draws per model show stronger alignment with that classifier.
+Whether human readers prefer the DPO reviews remains open.
+
+\clearpage
+\subsection{Group relative policy optimization (GRPO)}
+\label{sec:grpo}
+
+\paragraph{Training setup.}
+GRPO and DPO both started from the same SFT weights. GRPO kept a frozen
+copy as the reference and sampled new responses from the current policy.
+Each of 50 rollouts drew eight prompts from the training templates and
+generated four continuations per prompt, each at most 32 tokens long.
+The frozen DistilBERT SST-2 classifier scored all 1,600 continuations.
+We normalized rewards within each group of four using the population
+standard deviation and $\delta=10^{-5}$.
+
+We reused each batch of 32 continuations for two AdamW updates, accumulating
+gradients in microbatches of four. We used a learning rate of $10^{-5}$,
+weight decay 0.01, gradient norm limit 1.0, clipping parameter $\epsilon=0.2$
+and KL weight $\lambda=0.04$. The notebook passed the checks for group
+normalization, clipping, masking, gradients and the reference penalty.
+Training and checkpointing took 28.1 seconds on one RTX 5090 (seed 42).
+
+\begingroup
+\setlength{\intextsep}{9pt}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_grpo.pdf}
+\caption{The left panel shows the loss before each of 100 optimizer updates.
+The right panel shows one mean reward per rollout, computed over the 32
+continuations sampled before either update.}
+\label{fig:grpo}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Means over ten consecutive rollouts. Each loss column averages ten
+updates at the same position within a rollout. Each reward averages 320
+sampled continuations.}
+\label{tab:grpo-training}
+\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Rollouts & Optimizer steps & First-step loss & Second-step loss & Mean reward \\
+\midrule
+1--10  & 1--20   & 0.00125 & $-0.01932$ & 0.56080 \\
+11--20 & 21--40  & 0.01077 & $-0.00215$ & 0.80127 \\
+21--30 & 41--60  & 0.02352 & 0.01183 & 0.95356 \\
+31--40 & 61--80  & 0.03331 & 0.02392 & 0.98733 \\
+41--50 & 81--100 & 0.02355 & 0.01881 & 0.99987 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+\endgroup
+
+\paragraph{Why the loss alternates.}
+In all 50 rollouts the second loss was lower than the first
+(Figure~\ref{fig:grpo}). The first evaluation uses the policy that sampled
+the responses, so the probability ratios are close to one and the centered
+advantages largely cancel. The second evaluation scores those same responses
+after one update. The lower loss reflects a change on that batch.
+The next rollout samples fresh responses and resets the comparison.
+For example, the loss peaked at 0.07278 on step 59, the first update of
+rollout 30. The log does not separate the policy and KL terms, so we cannot
+attribute that peak to either term alone.
+
+\paragraph{Reward saturation.}
+Mean reward rose from 0.56080 in the first ten rollouts to 0.99987 in the
+last ten (Table~\ref{tab:grpo-training}). Over the same intervals, the mean
+gap between the two losses shrank from 0.02057 to 0.00474. The loss includes
+a KL penalty relative to SFT and depends on differences within each group.
+Consequently, rising absolute rewards need not produce a falling loss across
+rollouts. The final step had loss 0.01798 and the last rollout scored 0.99989.
+
+\clearpage
+\subsubsection*{Comparing SFT, DPO and GRPO on held-out reviews}
+
+We sampled twice per held-out IMDb prefix (eight prefixes, seed 43, up to
+32 new tokens) from the final SFT, DPO and GRPO checkpoints. Identical seeds
+can yield different draws on Apple MPS (SFT) and CUDA (DPO and GRPO).
+
+\begingroup
+\setlength{\intextsep}{9pt}
+\begin{table}[ht]
+\centering
+\caption{Positive sentiment scores for the 16 continuations generated by each model.}
+\label{tab:grpo-eval}
+\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Model & Mean & Median & Minimum & Maximum & Above 0.5 \\
+\midrule
+SFT  & 0.60723 & 0.98309 & 0.00072 & 0.99988 & 10/16 \\
+DPO  & 0.99983 & 0.99986 & 0.99959 & 0.99989 & 16/16 \\
+GRPO & 0.99972 & 0.99988 & 0.99878 & 0.99989 & 16/16 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Score distribution.}
+Six SFT samples scored below 0.5. All DPO and GRPO samples exceeded 0.998
+(Table~\ref{tab:grpo-eval}). GRPO gained 0.39249 over SFT on average.
+DPO led GRPO by only 0.00011 on the mean, while GRPO had a higher median.
+With eight prefixes and scores near the ceiling, neither method has a clear advantage.
+
+\begin{table}[ht]
+\centering
+\caption{First draw for each selected prefix. The classifier sees only the continuation.}
+\label{tab:grpo-text}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l p{.744\linewidth} r@{}}
+\toprule
+Model & Generated continuation & Score \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Prefix 5}\quad CHANCES ARE is a charming romantic} \\
+\addlinespace[2pt]
+SFT & comedy about a group of brilliant people living in a dating campepaign.
+The story is interesting because it has fun past only to last forever.
+I feel & 0.99899 \\
+\addlinespace[2pt]
+DPO & comedy that moves you through two extraordinary people as they work
+together to become a great love and family hero. Every scene in this
+classic will bring you family, friendship & 0.99988 \\
+\addlinespace[2pt]
+GRPO & comedy that moves you through two charming, highly sophisticated
+cinematography and breathtaking musical performances. & 0.99988 \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Prefix 7}\quad This documentary was nominated for an Oscar and} \\
+\addlinespace[2pt]
+SFT & three Academy Awards for Best Documentary Feature: Best Documentary
+Production (1997), Best Documentary Performance by a Voice Actor (1993),
+Top 10 Documentary Award & 0.99869 \\
+\addlinespace[2pt]
+DPO & named best documentary for its unique quality and emotional connection
+to the diverse cultural and cultural heritage of Oakland and beyond. The
+film deeply integrates the extraordinary history of young people & 0.99986 \\
+\addlinespace[2pt]
+GRPO & do favor with tannins and wine. Its charm and diverse castings create
+incredible stories as well as memorable dialog. It is enjoyable to see
+beautiful young people & 0.99989 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+\endgroup
+
+\paragraph{Sentiment and coherence.}
+All three models complete “romantic” with “comedy” (Table~\ref{tab:grpo-text}).
+For the Oscar prefix, SFT continues with awards and DPO repeats “cultural”.
+GRPO abruptly switches to wine, yet earns the highest score of the three.
+It also calls a film rated one out of ten “wonderful” after prefix 6.
+The classifier cannot check agreement with a prefix it never sees.
+
+\paragraph{Interpretation.}
+SFT learned to predict both positive and negative reviews. DPO used the
+classifier to rank fixed pairs, while GRPO used it to reward fresh samples.
+Both produced more consistently positive scores. Since the same classifier
+also evaluated the samples, the scores alone cannot establish which model
+writes more coherent reviews or which readers would prefer.
