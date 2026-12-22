@@ -1,0 +1,44 @@
+{
+  "common": {
+    "seed": 42,
+    "adam_beta1": 0.9,
+    "adam_beta2": 0.999,
+    "adam_eps": 1e-08,
+    "max_grad_norm": 1.0
+  },
+  "sft": {
+    "reviews": 8,
+    "validation_reviews": 8,
+    "sequence_length": 64,
+    "batch_size": 8,
+    "microbatch_size": 2,
+    "learning_rate": 2e-05,
+    "warmup_ratio": 0.03,
+    "weight_decay": 0.01,
+    "eval_every": 100
+  },
+  "dpo": {
+    "pairs": 16,
+    "validation_pairs": 4,
+    "batch_size": 2,
+    "max_steps": 8,
+    "learning_rate": 1e-05,
+    "beta": 0.1,
+    "weight_decay": 0.01
+  },
+  "grpo": {
+    "rollouts": 2,
+    "prompts_per_rollout": 2,
+    "group_size": 4,
+    "updates_per_rollout": 2,
+    "microbatch_size": 4,
+    "learning_rate": 1e-05,
+    "clip_epsilon": 0.2,
+    "kl_weight": 0.04,
+    "weight_decay": 0.01
+  },
+  "evaluation": {
+    "completion_tokens": 12,
+    "samples_per_prompt": 1
+  }
+}

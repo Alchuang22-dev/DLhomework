@@ -1,0 +1,67 @@
+{
+  "name": "hw3_pretraining_small",
+  "model": {
+    "vocab_size": 10000,
+    "dim": 128,
+    "n_layers": 2,
+    "n_heads": 4,
+    "ff_dim": 384,
+    "max_seq_len": 256,
+    "rope_theta": 10000.0,
+    "norm_eps": 1e-05,
+    "linear_eps": 1e-06
+  },
+  "training": {
+    "models": [
+      "transformer",
+      "linear"
+    ],
+    "seed": 42,
+    "dtype": "float32",
+    "batch_size": 32,
+    "sequence_length": 256,
+    "steps": 5000,
+    "targets_per_model": 40960000,
+    "optimizer": {
+      "name": "AdamW",
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "eps": 1e-08,
+      "weight_decay_matrices": 0.1,
+      "weight_decay_other": 0.0,
+      "gradient_clip_norm": 1.0
+    },
+    "learning_rate": {
+      "warmup_steps": 60,
+      "peak": 0.0003,
+      "final": 3e-05,
+      "decay": "cosine",
+      "schedule_steps": 5000
+    },
+    "log_every": 20,
+    "microbatch_size": 4
+  },
+  "tokenizer": {
+    "vocab_size_including_eos": 10000,
+    "base_bpe_vocab_size": 9999,
+    "eos_id": 9999
+  },
+  "evaluation": {
+    "windows": 200,
+    "targets": 51200,
+    "every_steps": 100,
+    "checkpoint_selection": "last",
+    "batch_size": 8
+  },
+  "generation": {
+    "prompt": "Once upon a time, there was a little",
+    "seed": 1234,
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "max_new_tokens": 128
+  },
+  "expected_parameters_per_model": 2986624,
+  "linear_training_backend": "parallel causal kernel equivalent to normalized recurrent linear attention"
+}

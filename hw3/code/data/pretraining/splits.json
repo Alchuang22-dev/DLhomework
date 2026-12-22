@@ -1,0 +1,93 @@
+{
+  "format": "hw3-pretraining-splits-v1",
+  "dataset": "roneneldan/TinyStories",
+  "revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+  "selection": "Zero-based delimiter-terminated document indices; inclusive ranges. Strip only leading and trailing CR/LF, then append one EOS per story.",
+  "tokenizer": {
+    "filename": "reference_tokenizer.json",
+    "sha256": "9c33d695f17a3a10306e7ac9bd2e0bdbd89d5c3bbac1b8bcff1118ef4d462392",
+    "ordinary_vocab_size": 9999,
+    "eos_id": 9999,
+    "total_vocab_size": 10000
+  },
+  "splits": {
+    "train": {
+      "source": {
+        "filename": "TinyStoriesV2-GPT4-train.txt",
+        "size_bytes": 2227753162,
+        "sha256": "6418d412de72888f52b5142c761ac21a582f7d1166f0bfbdb5f03ccfdec90443",
+        "source_url": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-train.txt",
+        "sha256_verified": true,
+        "document_end_markers": 2717699
+      },
+      "document_ranges": [
+        [
+          24822,
+          44042
+        ],
+        [
+          44044,
+          68529
+        ],
+        [
+          68531,
+          86085
+        ],
+        [
+          86087,
+          87197
+        ],
+        [
+          87199,
+          112362
+        ],
+        [
+          112364,
+          122229
+        ],
+        [
+          122231,
+          128671
+        ],
+        [
+          128673,
+          208645
+        ],
+        [
+          208647,
+          231179
+        ],
+        [
+          231181,
+          232825
+        ]
+      ],
+      "documents": 207995,
+      "output": "train_tokens.npy",
+      "tokens": 40960023,
+      "dtype": "uint16",
+      "sha256": "233a75a43dcf09079c6df21bc64b9c7bd394ea25b86871611b2194d095032cf2"
+    },
+    "valid": {
+      "source": {
+        "filename": "TinyStoriesV2-GPT4-valid.txt",
+        "size_bytes": 22502601,
+        "sha256": "6874bae9a4c1a4e7edcf0e53b86c17817e9cf881fc75ff2368da457b80c0585d",
+        "source_url": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64/TinyStoriesV2-GPT4-valid.txt",
+        "sha256_verified": true,
+        "document_end_markers": 27630
+      },
+      "document_ranges": [
+        [
+          3,
+          269
+        ]
+      ],
+      "documents": 267,
+      "output": "valid_tokens.npy",
+      "tokens": 51424,
+      "dtype": "uint16",
+      "sha256": "c62e0cefaf465affcc65993a1534f533df91d497b5c330080e6fc0160203a278"
+    }
+  }
+}

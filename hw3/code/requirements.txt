@@ -1,0 +1,12 @@
+regex
+numpy
+torch
+matplotlib
+tiktoken
+pyarrow
+jupyterlab
+ipykernel
+nbformat
+nbclient
+tqdm
+transformers==4.57.6
